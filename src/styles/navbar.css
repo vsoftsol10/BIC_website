@@ -1,0 +1,130 @@
+/* Navbar styles. Every size is in "design pixels" from the 1440px prototype:
+   --u is 1px at >=1440px wide and shrinks proportionally on smaller screens. */
+
+.navbar {
+  position: relative;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 42);
+  height: calc(var(--u) * 98 + 1px);
+  padding-left: calc(var(--u) * 6);
+  background: #fff;
+  border-bottom: 1px solid #ccc;
+}
+.navbar__logo { flex: none; display: block; line-height: 0; }
+.navbar__logo img { display: block; width: calc(var(--u) * 206); height: calc(var(--u) * 90); }
+
+/* the 48px band the pill lives in */
+.navbar__links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 21);
+  height: calc(var(--u) * 48);
+}
+.nav-item { position: relative; display: flex; align-items: center; height: 100%; }
+
+.nav-link,
+.np-l {
+  font: 400 calc(var(--u) * 23) / 1.21 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  white-space: nowrap;
+}
+.nav-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0 calc(var(--u) * 15);
+  color: #06121c;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--u) * 20);
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-link:focus-visible { outline: 2px solid #0a74c9; outline-offset: 1px; }
+
+/* sliding pill */
+.np {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * 4);
+  width: 0;
+  height: calc(var(--u) * 40);
+  border-radius: 999px;
+  background: #ff5c00;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  contain: layout paint;
+  will-change: transform, width;
+}
+.np.on { opacity: 1; }
+.np-s {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * -4);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 21);
+  height: calc(var(--u) * 48);
+  will-change: transform;
+}
+.np-l { display: block; padding: 0 calc(var(--u) * 15); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .np { transition: none; } }
+
+/* dropdown panels */
+.nav-panel-wrap { position: static; }
+.biz {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% - var(--u) * 1);
+  left: calc(var(--u) * 13.5);
+  display: flex;
+  max-width: 100vw;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  color: #1a1a1a;
+  font: 400 max(calc(var(--u) * 18), 13px) / 1.3 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.biz-c,
+.biz-d {
+  display: flex;
+  flex-direction: column;
+  padding: max(calc(var(--u) * 8), 4px) 0;
+  min-width: max(calc(var(--u) * 170), 110px);
+}
+.biz-d {
+  min-width: max(calc(var(--u) * 290), 150px);
+  border-left: 1px solid #e5e5e5;
+  animation: bzin 0.2s ease;
+}
+.bz-i {
+  display: block;
+  text-align: left;
+  padding: max(calc(var(--u) * 10), 8px) max(calc(var(--u) * 20), 12px);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.bz-i:hover,
+.bz-i:focus-visible { background: rgba(0, 0, 0, 0.06); outline: 0; }
+.bz-i.on { color: #6ea92d; font-weight: 600; }
+@keyframes bzin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 600px) {
+  .biz { flex-direction: column; }
+  .biz-d { border-left: 0; border-top: 1px solid #e5e5e5; }
+}
