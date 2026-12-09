@@ -6,12 +6,31 @@ import useSlidingPill from '../../hooks/useSlidingPill';
 import BusinessPanel from './BusinessPanel';
 import SimplePanel from './SimplePanel';
 import logo from '../../assets/images/logo.png';
-import '../../styles/navbar.css';
+import { cn } from '../../utils/cn';
+
+// Tailwind class groups shared by the real links and the white copy inside the sliding pill,
+// so both always line up exactly.
+const NAV_TEXT = 'text-[17px] xl:text-[20px] 2xl:text-[23px] leading-[1.21] font-normal whitespace-nowrap antialiased';
+const NAV_PAD = 'lg:px-2.5 xl:px-3 2xl:px-[15px]';
+const NAV_GAP = 'lg:gap-3 xl:gap-4 2xl:gap-[21px]';
+const ITEM = 'relative flex flex-col items-stretch border-t border-[#eee] lg:h-full lg:flex-row lg:items-center lg:border-0 [&:nth-child(2)]:border-t-0';
+const LINK = cn(
+  'relative z-[1] flex min-h-[52px] w-full cursor-pointer items-center justify-start rounded-none border-0 bg-transparent px-6 text-left text-[#06121c] no-underline',
+  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0a74c9]',
+  'aria-[current=page]:font-semibold aria-[current=page]:text-brand-dark',
+  'lg:h-full lg:min-h-0 lg:w-auto lg:rounded-[20px] lg:aria-[current=page]:font-normal lg:aria-[current=page]:text-[#06121c]',
+  NAV_TEXT,
+  NAV_PAD,
+);
+// small arrow on items that open a sub menu (phone / tablet only)
+const CARET = "after:ml-auto after:size-2 after:rotate-45 after:border-b-2 after:border-r-2 after:border-current after:transition-transform after:content-[''] aria-expanded:after:-rotate-135 lg:after:hidden";
+const BAR = 'absolute left-2.5 h-[2.5px] w-6 rounded-sm bg-navy transition-all duration-200';
 
 const CLOSE_DELAY = 220; // ms the menu stays open after the mouse leaves
 
 export default function Navbar() {
   const { pathname } = useLocation();
+  const headerRef = useRef(null);
   const navRef = useRef(null);
   const pillRef = useRef(null);
   const stageRef = useRef(null);
@@ -24,6 +43,7 @@ export default function Navbar() {
   const [hover, setHover] = useState(null); // item under the mouse
   const [focus, setFocus] = useState(null); // item focused with the keyboard
   const [menu, setMenu] = useState(null); // item whose dropdown is open
+  const [mobileOpen, setMobileOpen] = useState(false); // hamburger menu (tablet / phone)
 
   // The pill goes to: hovered item > keyboard-focused item > open menu > current page
   const target = hover ?? focus ?? menu ?? active;
@@ -47,24 +67,41 @@ export default function Navbar() {
     setHover(null);
     setFocus(null);
     closeMenu();
+    setMobileOpen(false);
   }, [pathname, closeMenu]);
 
-  // outside click / Esc closes the open menu
+  // outside click / Esc closes the open dropdown and the hamburger menu
   useEffect(() => {
-    if (menu === null) return undefined;
+    if (menu === null && !mobileOpen) return undefined;
     const onDown = (e) => {
-      if (navRef.current && !navRef.current.contains(e.target)) closeMenu();
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        closeMenu();
+        setMobileOpen(false);
+      }
     };
     const onKey = (e) => {
-      if (e.key === 'Escape') closeMenu();
+      if (e.key === 'Escape') {
+        closeMenu();
+        setMobileOpen(false);
+      }
     };
     document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown, { passive: true });
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [menu, closeMenu]);
+  }, [menu, mobileOpen, closeMenu]);
+
+  // leaving the phone/tablet layout (e.g. rotating a tablet) closes the hamburger menu
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1100px)');
+    const onChange = () => { if (mq.matches) setMobileOpen(false); };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
@@ -91,6 +128,7 @@ export default function Navbar() {
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     }
     closeMenu();
+    setMobileOpen(false);
   };
 
   // arrow-key navigation inside an open dropdown
@@ -120,28 +158,53 @@ export default function Navbar() {
   };
 
   return (
-    <header className="navbar">
+    <header className="relative z-50 border-b border-[#ccc] bg-white" ref={headerRef}>
+     <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between pl-4 pr-2.5 sm:h-[72px] sm:pl-5 sm:pr-4 lg:h-[84px] lg:justify-start lg:gap-6 lg:px-5 xl:h-[98px] xl:gap-10 xl:pl-1.5">
       <Link
         to="/"
-        className="navbar__logo"
+        className="block flex-none leading-none"
         aria-label="BIC - Barani Infratech & Construction, Home"
         onClick={(e) => goTo(e, '/')}
       >
-        <img src={logo} alt="BIC - Barani Infratech & Construction" />
+        <img className="block h-auto w-32 sm:w-[150px] lg:w-[170px] xl:w-[206px]" src={logo} alt="BIC - Barani Infratech & Construction" />
       </Link>
 
+      <button
+        type="button"
+        className="relative block size-11 flex-none cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a74c9] lg:hidden"
+        aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={mobileOpen}
+        aria-controls="primary-nav"
+        onClick={() => setMobileOpen((o) => !o)}
+      >
+        <span className={cn(BAR, mobileOpen ? 'top-[20.75px] rotate-45' : 'top-[13px]')} />
+        <span className={cn(BAR, 'top-[20.75px]', mobileOpen && 'opacity-0')} />
+        <span className={cn(BAR, mobileOpen ? 'top-[20.75px] -rotate-45' : 'top-[28.5px]')} />
+      </button>
+
       <nav
-        className="navbar__links"
+        id="primary-nav"
+        className={cn(
+          'absolute inset-x-0 top-full max-h-[calc(100dvh-65px)] flex-col overflow-y-auto overscroll-contain border-b border-[#ccc] bg-white shadow-[0_12px_24px_rgba(0,0,0,0.12)]',
+          'sm:max-h-[calc(100dvh-73px)]',
+          'lg:relative lg:inset-auto lg:flex lg:h-12 lg:max-h-none lg:flex-row lg:items-center lg:overflow-visible lg:border-0 lg:bg-transparent lg:shadow-none',
+          NAV_GAP,
+          mobileOpen ? 'flex' : 'hidden',
+        )}
         aria-label="Main"
         ref={navRef}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHover(null)}
       >
         {/* sliding orange pill (decorative). Inside it is a white copy of the labels. */}
-        <div className="np" ref={pillRef} aria-hidden="true">
-          <div className="np-s" ref={stageRef}>
+        <div
+          className="pointer-events-none absolute left-0 top-1 z-[2] hidden h-10 w-0 overflow-hidden rounded-full bg-orange opacity-0 transition-opacity duration-200 [contain:layout_paint] will-change-[transform,width] motion-reduce:transition-none lg:block [&.on]:opacity-100"
+          ref={pillRef}
+          aria-hidden="true"
+        >
+          <div className={cn('absolute -top-1 left-0 flex h-12 items-center will-change-transform', NAV_GAP)} ref={stageRef}>
             {navItems.map((item) => (
-              <span key={item.label} className="np-l">{item.label}</span>
+              <span key={item.label} className={cn('block text-white', NAV_TEXT, NAV_PAD)}>{item.label}</span>
             ))}
           </div>
         </div>
@@ -152,10 +215,10 @@ export default function Navbar() {
 
           if (!hasMenu) {
             return (
-              <div className="nav-item" key={item.label} ref={(el) => { itemRefs.current[i] = el; }}>
+              <div className={ITEM} key={item.label} ref={(el) => { itemRefs.current[i] = el; }}>
                 <Link
                   to={item.to}
-                  className="nav-link"
+                  className={cn('nav-link', LINK)}
                   aria-current={active === i && pathname === item.to ? 'page' : undefined}
                   onClick={(e) => goTo(e, item.to)}
                   {...focusProps(i)}
@@ -168,7 +231,7 @@ export default function Navbar() {
 
           return (
             <div
-              className="nav-item"
+              className={ITEM}
               key={item.label}
               ref={(el) => { itemRefs.current[i] = el; }}
               // open on hover (mouse/pen only); touch opens by tap
@@ -192,7 +255,7 @@ export default function Navbar() {
             >
               <button
                 type="button"
-                className="nav-link"
+                className={cn('nav-link', LINK, CARET)}
                 aria-haspopup="true"
                 aria-expanded={isOpen}
                 aria-current={active === i ? 'page' : undefined}
@@ -215,7 +278,7 @@ export default function Navbar() {
               </button>
 
               {isOpen && (
-                <div ref={panelRef} className="nav-panel-wrap">
+                <div ref={panelRef}>
                   {item.type === 'business' ? (
                     <BusinessPanel onNavigate={goTo} onKeyDown={onPanelKey} />
                   ) : (
@@ -227,6 +290,7 @@ export default function Navbar() {
           );
         })}
       </nav>
+     </div>
     </header>
   );
 }

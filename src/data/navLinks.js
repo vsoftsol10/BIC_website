@@ -75,4 +75,9 @@ export const footerLinks = {
     { label: 'Privacy Policy', to: '/privacy' },
     { label: 'Terms & Conditions', to: '/terms' },
   ],
+    locations: [
+    { label: 'Kayathar', to: '/contact' },
+    { label: 'Chennai', to: '/contact' },
+    { label: 'Thoothukudi', to: '/contact' },
+  ],
 };

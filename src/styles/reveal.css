@@ -1,0 +1,31 @@
+/* Scroll-reveal animations, copied from the prototype.
+   Easing and durations are the prototype's: opacity 1s, transform 1.1s, clip-path 1.2s. */
+.rv {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rv-dy: 28px;
+}
+@media (max-width: 1099px) { .rv { --rv-dy: 20px; } }
+@media (max-width: 767px) { .rv { --rv-dy: 14px; } }
+
+.rv.is-anim .rv-tile {
+  transition:
+    opacity 1s var(--ease) var(--d, 0s),
+    transform 1.1s var(--ease) var(--d, 0s),
+    clip-path 1.2s var(--ease) var(--d, 0s);
+}
+.rv.is-anim .rv-up { opacity: 0; transform: translate3d(0, var(--rv-dy), 0); }
+.rv.is-anim .rv-fade { opacity: 0; }
+.rv.is-anim .rv-clip-r { opacity: 0; clip-path: inset(0 0 0 100%); transform: scale(1.04); }
+.rv.is-anim .rv-clip-l { opacity: 0; clip-path: inset(0 100% 0 0); transform: scale(1.04); }
+.rv.is-anim .rv-clip-b { opacity: 0; clip-path: inset(0 0 100% 0); }
+/* top banner of a page (Solution): fades in while settling from a slight zoom; the zoom takes longer (1.8s) */
+.rv.is-anim .rv-hero { opacity: 0; transform: scale(1.04); }
+.rv.is-anim .rv-hero.rv-tile { transition-duration: 1.2s, 1.8s, 1.2s; }
+
+.rv.is-anim.is-in .rv-tile { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+.rv.is-anim.is-in .rv-up,
+.rv.is-anim.is-in .rv-fade { clip-path: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv .rv-tile { transition: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}
