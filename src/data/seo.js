@@ -1,4 +1,7 @@
 import { businessServices } from './businessServices.js';
+import { CAREER_JOBS } from './careers.js';
+import { SOLAR_PROJECTS } from './solarProjects.js';
+import { WIND_PROJECTS } from './windProjects.js';
 
 // ============================================================================
 //  ALL SEO TEXT LIVES HERE. Edit titles / descriptions / keywords in this file only.
@@ -249,48 +252,92 @@ export const ROUTES = {
   },
   '/career': {
     name: 'Career',
-    title: 'Careers at Barani Group | Jobs & Internships',
+    title: 'Careers at Barani Group | Solar Jobs & Internships',
     description:
-      'Build your career in renewable energy and infrastructure with Barani Group. Explore current openings and internships in Kayathar and Chennai.',
+      'Join Barani Group for solar, wind and infrastructure jobs and internships in Tamil Nadu. Learn on live projects and apply for site engineer roles in Chennai and Kayathar.',
+    // Main phrase first, then what job seekers actually type into Google.
     keywords: [
-      'solar jobs Tamil Nadu',
-      'renewable energy careers',
-      'site engineer jobs',
-      'internship Chennai',
       'Barani Group careers',
+      'solar jobs Tamil Nadu',
+      'renewable energy jobs Chennai',
+      'solar site engineer jobs',
+      'electrical site engineer jobs',
+      'civil site engineer jobs',
+      'engineering internship Tamil Nadu',
+      'solar internship Chennai',
+      'wind energy jobs Thoothukudi',
+      'jobs in Kayathar',
     ],
+    // Becomes a CollectionPage plus one JobPosting per opening in the page's structured data, so Google can show
+    // the roles in job search. The openings themselves live in data/careers.js.
+    jobs: CAREER_JOBS.items,
   },
   '/blog': {
     name: 'Blogs',
-    title: 'Solar Energy Blog | Barani Group',
+    title: 'How Solar Energy Works & Its Benefits | Barani Group',
     description:
-      'Articles on how solar energy works, its benefits and what it takes to build clean power projects, from the Barani Group team.',
+      'Learn how solar energy works, from PV cells and inverters to usable AC power, and how solar cuts energy costs and builds a sustainable future.',
+    // Main phrase first, then the questions people actually type into Google.
     keywords: [
       'solar energy blog',
       'how does solar energy work',
       'benefits of solar energy',
-      'renewable energy articles',
+      'solar panels PV cells and inverter',
+      'clean and renewable energy',
+      'reduce electricity bill with solar',
+      'solar power for businesses and industries',
+      'solar energy Tamil Nadu',
+      'Barani Group',
     ],
+    // Becomes a BlogPosting (+ Blog) in the page's structured data, so Google can show it as an article.
+    // Update `dateModified` whenever the article text changes.
+    article: {
+      headline: 'Harness the Power of the Sun for a Brighter Future',
+      section: 'Solar Energy',
+      datePublished: '2026-12-09',
+      dateModified: '2026-12-09',
+      about: { name: 'Solar energy', sameAs: 'https://en.wikipedia.org/wiki/Solar_energy' },
+    },
   },
   '/solar-projects': {
     name: 'Solar Projects',
     title: 'Solar Projects Portfolio | Utility-Scale Plants',
-    description:
-      "A portfolio of completed solar power projects showing Barani Group's experience in large-scale solar development and execution.",
+    description: `See ${SOLAR_PROJECTS.length} completed solar power projects from 5 MW to 250 MW across Thoothukudi and Tamil Nadu, delivered by Barani Group for leading developers.`,
+    // Main phrase first, then the project sizes and client names people search for.
     keywords: [
       'solar projects portfolio',
-      'utility scale solar projects Tamil Nadu',
+      'completed solar projects Tamil Nadu',
+      'utility scale solar projects Thoothukudi',
+      '250 MW SECI solar project',
+      '150 MW solar project Tuticorin',
+      '100 MW NLC solar project',
+      'solar EPC projects Tamil Nadu',
       'MW solar power plants',
-      'completed solar projects',
-      ...common,
+      'Barani Group solar projects',
     ],
+    // Becomes a CollectionPage with an ItemList of every project in the page's structured data.
+    // The projects themselves live in data/solarProjects.js.
+    projects: { name: 'Solar projects delivered by Barani Group', kind: 'solar power', items: SOLAR_PROJECTS },
   },
   '/wind-projects': {
     name: 'Wind Projects',
     title: 'Wind Projects Portfolio | Barani Group',
-    description:
-      'See wind energy projects delivered by Barani Group, from land and foundations to electrical works and power evacuation.',
-    keywords: ['wind projects portfolio', 'wind farm projects Tamil Nadu', 'completed wind projects', ...common],
+    description: `See ${WIND_PROJECTS.length} completed wind power projects from 10 MW to 250 MW in Thoothukudi and Tenkasi, delivered by Barani Group for leading wind developers.`,
+    // Main phrase first, then the project sizes, places and client types people search for.
+    keywords: [
+      'wind projects portfolio',
+      'completed wind projects Tamil Nadu',
+      'wind farm projects Thoothukudi',
+      '250 MW SECI wind project',
+      '200 MW SECI wind power project',
+      'wind power projects Tenkasi',
+      'wind EPC projects Tamil Nadu',
+      'wind energy infrastructure execution',
+      'Barani Group wind projects',
+    ],
+    // Becomes a CollectionPage with an ItemList of every project in the page's structured data.
+    // The projects themselves live in data/windProjects.js.
+    projects: { name: 'Wind projects delivered by Barani Group', kind: 'wind power', items: WIND_PROJECTS },
   },
   '/privacy': {
     name: 'Privacy Policy',
