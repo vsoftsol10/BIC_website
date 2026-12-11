@@ -29,3 +29,19 @@
 @media (prefers-reduced-motion: reduce) {
   .rv .rv-tile { transition: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
+/* An element that reveals ITSELF (it carries the `rv` classes from useReveal, not an outer wrapper).
+   Used by the About "Our Journey" cards so each row can start on its own as it scrolls into view.
+   Same timing as .rv-tile + .rv-up: opacity 1s, transform 1.1s. */
+.rv-self.is-anim {
+  opacity: 0;
+  transform: translate3d(0, var(--rv-dy), 0);
+  transition:
+    opacity 1s var(--ease) var(--d, 0s),
+    transform 1.1s var(--ease) var(--d, 0s);
+}
+.rv-self.is-anim.is-in { opacity: 1; transform: none; }
+.rv-self.rv-self-fade.is-anim { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-self { transition: none !important; opacity: 1 !important; transform: none !important; }
+}
