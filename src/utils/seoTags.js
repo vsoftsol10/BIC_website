@@ -75,7 +75,7 @@ function buildJsonLd(entry, site, url) {
       inLanguage: site.lang,
       publisher: { '@id': `${base}/#organization` },
     });
-  } else if (entry.path === '/about' || entry.path === '/contact') {
+  } else if (entry.path === '/about' || entry.path === '/contact' || entry.path === '/career' || entry.path === '/solar-projects' || entry.path === '/wind-projects' || entry.article) {
     graph.push(organization(site));
   }
 
@@ -98,6 +98,101 @@ function buildJsonLd(entry, site, url) {
       url,
       description: entry.description,
       about: { '@id': `${base}/#organization` },
+    });
+  }
+
+  if (entry.article) {
+    const a = entry.article;
+    graph.push({
+      '@type': 'Blog',
+      '@id': `${url}#blog`,
+      url,
+      name: `${site.name} Blog`,
+      inLanguage: site.lang,
+      publisher: { '@id': `${base}/#organization` },
+      blogPost: [{ '@id': `${url}#article` }],
+    });
+    graph.push({
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      headline: a.headline,
+      description: entry.description,
+      image: [abs(site, site.ogImage)],
+      datePublished: a.datePublished,
+      dateModified: a.dateModified || a.datePublished,
+      inLanguage: site.lang,
+      articleSection: a.section,
+      keywords: (entry.keywords || []).join(', '),
+      author: { '@id': `${base}/#organization` },
+      publisher: { '@id': `${base}/#organization` },
+      ...(a.about ? { about: { '@type': 'Thing', name: a.about.name, sameAs: a.about.sameAs } } : {}),
+    });
+  }
+
+  if (entry.jobs && entry.jobs.length) {
+    graph.push({
+      '@type': 'CollectionPage',
+      '@id': `${url}#webpage`,
+      name: entry.title,
+      url,
+      description: entry.description,
+      inLanguage: site.lang,
+      about: { '@id': `${base}/#organization` },
+    });
+    entry.jobs.forEach((j) => {
+      graph.push({
+        '@type': 'JobPosting',
+        '@id': `${url}#job-${j.id}`,
+        title: j.title,
+        description: j.description,
+        datePosted: j.datePosted,
+        employmentType: j.employmentType,
+        directApply: true,
+        url: `${url}#openings`,
+        industry: 'Renewable energy and infrastructure',
+        hiringOrganization: { '@id': `${base}/#organization` },
+        jobLocation: {
+          '@type': 'Place',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: j.location,
+            addressRegion: j.region,
+            addressCountry: site.address.country,
+          },
+        },
+        ...(j.monthsExperience
+          ? { experienceRequirements: { '@type': 'OccupationalExperienceRequirements', monthsOfExperience: j.monthsExperience } }
+          : {}),
+      });
+    });
+  }
+
+  if (entry.projects && entry.projects.items.length) {
+    graph.push({
+      '@type': 'CollectionPage',
+      '@id': `${url}#webpage`,
+      name: entry.title,
+      url,
+      description: entry.description,
+      inLanguage: site.lang,
+      about: { '@id': `${base}/#organization` },
+      mainEntity: { '@id': `${url}#projects` },
+    });
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${url}#projects`,
+      name: entry.projects.name,
+      numberOfItems: entry.projects.items.length,
+      itemListElement: entry.projects.items.map((it, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Thing',
+          name: it.title,
+          description: `${it.capacity} ${entry.projects.kind} project for ${it.client.replace(/^M\/s\.\s*/, '')} at ${it.location}, ${it.period}.`,
+        },
+      })),
     });
   }
 

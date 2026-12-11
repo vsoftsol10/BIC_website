@@ -13,7 +13,7 @@ export default function SolutionHero() {
       className={`${className} w-full overflow-hidden bg-white font-sans text-white`}
       aria-labelledby="sol-hero-title"
     >
-      <div className="rv-tile rv-hero relative isolate flex min-h-[470px] items-center md:min-h-[440px] xl:h-[518px]">
+      <div className="rv-tile rv-hero relative isolate flex items-center min-h-[520px] md:min-h-[580px] xl:min-h-[653px]">
         <img
           className="absolute inset-0 -z-10 size-full object-cover object-[28%_center] md:object-center"
           src={heroImg}

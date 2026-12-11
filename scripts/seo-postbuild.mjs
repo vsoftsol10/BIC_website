@@ -55,9 +55,10 @@ function render(entry, extraHead = '') {
 const paths = [];
 for (const [route, data] of Object.entries(ROUTES)) {
   const entry = { path: route, ...data };
-  // speed up the first paint on the home page: start loading the hero poster early
-  const extra = route === '/'
-    ? '\n    <link rel="preload" as="image" href="/videos/hero-poster.jpg" fetchpriority="high" data-seo="1" />'
+  // speed up the first paint on pages that open with a video: start loading the poster image early
+  const POSTERS = { '/': '/videos/hero-poster.jpg', '/solar-projects': '/videos/solar-projects-poster.jpg' };
+  const extra = POSTERS[route]
+    ? `\n    <link rel="preload" as="image" href="${POSTERS[route]}" fetchpriority="high" data-seo="1" />`
     : '';
   const html = render(entry, extra);
   const outDir = route === '/' ? dist : path.join(dist, route);
