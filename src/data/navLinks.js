@@ -43,6 +43,7 @@ export const businessMenu = [
       { label: 'Renewable Energy Solutions', to: '/business/hybrid' },
       { label: 'Project Development', to: '/business/land' },
       { label: 'Rooftop Solar', to: '/business/rooftop' },
+      { label: 'Operations & Maintenance', to: '/business/om' },
     ],
   },
   {
@@ -76,7 +77,7 @@ export const footerLinks = {
     { label: 'Privacy Policy', to: '/privacy' },
     { label: 'Terms & Conditions', to: '/terms' },
   ],
-    locations: [
+  locations: [
     { label: 'Kayathar', to: '/contact' },
     { label: 'Chennai', to: '/contact' },
     { label: 'Thoothukudi', to: '/contact' },
