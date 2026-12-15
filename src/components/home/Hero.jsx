@@ -99,7 +99,7 @@ export default function Hero() {
 
         <div className={cn('mt-7 md:mt-8 xl:mt-11', rise(0.59).className)} style={rise(0.59).style}>
           <Link
-            to="/business"
+            to="/business/land"
             className="inline-flex h-[52px] w-full max-w-[320px] items-center justify-center rounded-lg bg-brand px-9 text-[17px] font-semibold text-white transition-[background,transform] duration-200 hover:-translate-y-px hover:bg-green focus-visible:outline-3 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none sm:w-auto sm:min-w-[230px] md:h-[60px] md:text-lg xl:h-[70px] xl:min-w-[327px] xl:text-[25px]"
           >
             Explore Business
