@@ -35,13 +35,14 @@ export const businessMenu = [
       { label: 'Infrastructure & Construction', to: '/business/transmission' },
     ],
   },
-  {
+    {
     name: 'B Square',
     full: 'B Square Renewable Energy',
     items: [
       { label: 'Solar Energy', to: '/business/solar-epc' },
       { label: 'Renewable Energy Solutions', to: '/business/hybrid' },
       { label: 'Project Development', to: '/business/land' },
+      { label: 'Operations & Maintenance', to: '/business/om' },
     ],
   },
   {
