@@ -87,6 +87,35 @@ function buildJsonLd(entry, site, url) {
       url,
       provider: { '@id': `${base}/#organization` },
       areaServed: { '@type': 'AdministrativeArea', name: 'Tamil Nadu, India' },
+      ...(entry.offers && entry.offers.length
+        ? {
+            hasOfferCatalog: {
+              '@type': 'OfferCatalog',
+              name: `${entry.name} services`,
+              itemListElement: entry.offers.map((name) => ({
+                '@type': 'Offer',
+                itemOffered: { '@type': 'Service', name },
+              })),
+            },
+          }
+        : {}),
+    });
+  }
+
+  if (entry.legal) {
+    graph.push(organization(site));
+    graph.push({
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: entry.title,
+      description: entry.description,
+      inLanguage: site.lang,
+      isPartOf: { '@type': 'WebSite', '@id': `${base}/#website`, url: site.url, name: site.name },
+      about: { '@id': `${base}/#organization` },
+      publisher: { '@id': `${base}/#organization` },
+      dateModified: entry.legal.dateModified,
+      breadcrumb: { '@id': `${url}#breadcrumb` },
     });
   }
 
@@ -215,6 +244,7 @@ function buildJsonLd(entry, site, url) {
     crumbs.push({ name: entry.name, url });
     graph.push({
       '@type': 'BreadcrumbList',
+      ...(entry.legal ? { '@id': `${url}#breadcrumb` } : {}),
       itemListElement: crumbs.map((c, i) => ({
         '@type': 'ListItem',
         position: i + 1,

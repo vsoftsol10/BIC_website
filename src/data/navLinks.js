@@ -42,6 +42,7 @@ export const businessMenu = [
       { label: 'Solar Energy', to: '/business/solar-epc' },
       { label: 'Renewable Energy Solutions', to: '/business/hybrid' },
       { label: 'Project Development', to: '/business/land' },
+      { label: 'Rooftop Solar', to: '/business/rooftop' },
     ],
   },
   {

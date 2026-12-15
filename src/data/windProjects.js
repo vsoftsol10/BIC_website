@@ -10,9 +10,8 @@ export const WIND_HERO = {
   text: 'A portfolio of our completed wind power projects, highlighting our involvement in wind energy development and infrastructure execution.',
   explore: 'Explore Our Projects',
   contact: 'Contact Us',
-  // The banner picture is the prototype's one (solar panels at a project site). Swap src/assets/images/wind-projects/wind-hero.webp
-  // for a wind-farm photo (1440 x 479 or larger) and update this text to match.
-  alt: 'Rows of solar panels at a renewable energy project site in Tamil Nadu',
+  // Banner picture: src/assets/images/wind-projects/wind-hero.webp (wide photo, about 3:1; keep the turbines on the right).
+  alt: 'Wind turbines on green hills at sunset in Tamil Nadu',
 };
 
 export const WIND_INTRO = {

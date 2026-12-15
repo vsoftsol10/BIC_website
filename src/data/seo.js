@@ -2,6 +2,8 @@ import { businessServices } from './businessServices.js';
 import { CAREER_JOBS } from './careers.js';
 import { SOLAR_PROJECTS } from './solarProjects.js';
 import { WIND_PROJECTS } from './windProjects.js';
+import { BUSINESS_PAGES } from './businessPages.js';
+import { LEGAL_UPDATED_ISO } from './legal.js';
 
 // ============================================================================
 //  ALL SEO TEXT LIVES HERE. Edit titles / descriptions / keywords in this file only.
@@ -122,16 +124,23 @@ export const ROUTES = {
     name: 'Land & Project Development',
     title: 'Land & Project Development for Solar and Wind',
     description:
-      'Land identification, title verification, statutory approvals and feasibility for solar and wind projects, with support for landowners, from Barani Group.',
+      'Land identification, aggregation, legal documentation and statutory liaison for solar, wind and hybrid projects in Tamil Nadu, from Barani Group.',
+    // Main phrase first, then each service people search for. "Project development" is the menu name under B Square.
     keywords: [
-      'land development for solar projects',
+      'land and project development',
+      'land aggregation for solar projects',
       'land for wind farm Tamil Nadu',
-      'land sourcing renewable energy',
-      'solar land lease',
-      'project development and feasibility',
-      'statutory approvals',
+      'land acquisition renewable energy',
+      'land identification and feasibility',
+      'patta chitta and EC documentation',
+      'land due diligence and sale deed',
+      'statutory approvals and liaison',
+      'right of way transmission corridor',
+      'project development B Square',
     ],
     service: true,
+    // Becomes the Service's offer catalog in the structured data (taken from the page's feature titles).
+    offers: BUSINESS_PAGES.land.features.map((f) => f.title),
   },
   '/business/wind': {
     name: 'Wind EPC',
@@ -152,45 +161,70 @@ export const ROUTES = {
     name: 'Solar EPC',
     title: 'Solar EPC Company in Tamil Nadu | Barani Group',
     description:
-      'Utility-scale solar EPC covering design, procurement, civil and electrical works, grid connection and commissioning, with O&M support after handover.',
+      'Solar EPC services in Tamil Nadu: engineering and design, procurement, civil and electrical works, power evacuation and commissioning, from Barani Group.',
+    // Main phrase first, then each service people search for. "B Square" is the group company whose menu also opens this page.
     keywords: [
       'solar EPC company Tamil Nadu',
-      'utility scale solar plant',
-      'ground mounted solar EPC',
-      'solar power plant construction',
-      'solar substation and evacuation',
+      'solar EPC services',
+      'utility scale solar plant construction',
+      'solar plant engineering and design',
+      'solar procurement and supply',
+      'solar civil and structural works',
+      'solar electrical installation',
+      '33kV power evacuation solar',
+      'solar pooling substation',
       'turnkey solar EPC',
+      'B Square solar energy',
     ],
     service: true,
+    // Becomes the Service's offer catalog in the structured data (taken from the page's feature titles).
+    offers: BUSINESS_PAGES['solar-epc'].features.map((f) => f.title),
   },
   '/business/hybrid': {
     name: 'Hybrid Renewable Energy',
-    title: 'Solar-Wind Hybrid & Battery Storage Projects',
+    title: 'Hybrid Renewable Energy Solutions | Solar-Wind & BESS',
     description:
-      'Hybrid renewable plants that combine solar and wind with battery storage on shared infrastructure, planned and built by Barani Group.',
+      'Solar-wind hybrid and battery storage (BESS) projects: development, integration, electrical and transmission infrastructure and EPC execution by Barani Group.',
+    // Main phrase first, then each service people search for. "Renewable energy solutions" is the menu name under B Square.
     keywords: [
+      'hybrid renewable energy solutions',
       'solar wind hybrid power plant',
-      'hybrid renewable energy India',
-      'battery energy storage',
-      'BESS projects',
-      'shared evacuation infrastructure',
+      'solar wind hybrid projects Tamil Nadu',
+      'hybrid project development',
+      'battery energy storage systems BESS',
+      'BESS projects India',
+      'solar wind integration',
+      'pooling substation and transmission',
+      'hybrid EPC project execution',
+      'renewable energy solutions B Square',
     ],
     service: true,
+    // Becomes the Service's offer catalog in the structured data (taken from the page's feature titles).
+    offers: BUSINESS_PAGES.hybrid.features.map((f) => f.title),
   },
   '/business/rooftop': {
     name: 'Rooftop Solar',
-    title: 'Rooftop Solar for Industries & Businesses',
+    title: 'Industrial & Residential Rooftop Solar | Barani Group',
     description:
-      'Rooftop solar plants for factories and commercial buildings: site survey, design, installation, commissioning and maintenance by Barani Group.',
+      'Rooftop solar for factories and homes in Tamil Nadu: feasibility, design, installation, grid connection, net metering support and maintenance from B Square.',
+    // Main phrase first, then what factory owners and home owners search for. "B Square" is the group company whose menu lists this page.
     keywords: [
       'rooftop solar Tamil Nadu',
       'industrial rooftop solar',
+      'residential rooftop solar',
       'commercial rooftop solar',
+      'rooftop solar for factories',
+      'home solar installation',
+      '1 kW 2 kW 3 kW rooftop solar',
+      'net metering rooftop solar',
+      'hybrid and battery solar systems',
       'captive solar plant',
-      'C&I solar',
-      'rooftop solar EPC',
+      'rooftop solar maintenance',
+      'B Square rooftop solar',
     ],
     service: true,
+    // Becomes the Service's offer catalog in the structured data (the five industrial services plus the residential offer).
+    offers: [...BUSINESS_PAGES.rooftop.industrial.cards.map((c) => c.title), BUSINESS_PAGES.rooftop.residential.title],
   },
   '/business/transmission': {
     name: 'Transmission & Civil Works',
@@ -225,15 +259,24 @@ export const ROUTES = {
     name: 'Security Services',
     title: 'Industrial & Plant Security Services | Barani Group',
     description:
-      'Round-the-clock site security for solar, wind and industrial plants, with trained guards and facility protection from Barani Group.',
+      'Trained security guards, access control and 24x7 site monitoring for solar, wind and industrial plants in Tamil Nadu, from Barani Security Services.',
+    // Main phrase first, then each service people search for. BSS = Barani Security Services (menu name).
     keywords: [
+      'security services Tamil Nadu',
       'industrial security services',
       'solar plant security',
       'wind farm security',
-      'facility protection',
+      'facility protection services',
       'security guards Tamil Nadu',
+      'security manpower deployment',
+      'site security management',
+      'access control and visitor management',
+      'renewable energy project security',
+      'Barani Security Services',
     ],
     service: true,
+    // Becomes the Service's offer catalog in the structured data (taken from the page's feature titles).
+    offers: BUSINESS_PAGES.security.features.map((f) => f.title),
   },
   '/contact': {
     name: 'Contact',
@@ -341,15 +384,32 @@ export const ROUTES = {
   },
   '/privacy': {
     name: 'Privacy Policy',
-    title: 'Privacy Policy | Barani Group',
-    description: 'How Barani Group collects, uses and protects the information you share through this website.',
-    keywords: [],
+    title: 'Privacy Policy | Barani Group (BIC & B Square)',
+    description:
+      'Read how Barani Infratech & Construction (BIC) and the Barani Group collect, use and protect your personal data from enquiries, careers and this website.',
+    keywords: [
+      'Barani Group privacy policy',
+      'Barani Infratech & Construction privacy policy',
+      'BIC privacy policy',
+      'data protection policy renewable energy EPC',
+      'personal information enquiry form privacy',
+      'DPDP Act 2023 compliance India',
+    ],
+    legal: { type: 'privacy', dateModified: LEGAL_UPDATED_ISO },
   },
   '/terms': {
     name: 'Terms & Conditions',
-    title: 'Terms & Conditions | Barani Group',
-    description: 'The terms and conditions for using the Barani Group website, its content, enquiry forms and services.',
-    keywords: [],
+    title: 'Terms & Conditions | Barani Group (BIC & B Square)',
+    description:
+      'Terms of use for the Barani Group website: use of content, enquiries, services under written agreements, careers, intellectual property and governing law.',
+    keywords: [
+      'Barani Group terms and conditions',
+      'Barani Infratech & Construction terms of use',
+      'BIC website terms',
+      'website terms of use renewable energy company',
+      'solar and wind EPC enquiry terms',
+    ],
+    legal: { type: 'terms', dateModified: LEGAL_UPDATED_ISO },
   },
 };
 

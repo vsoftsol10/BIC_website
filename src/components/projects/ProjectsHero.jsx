@@ -66,7 +66,7 @@ export default function ProjectsHero({ title, text, video, mobileVideo, poster, 
     <section
       className={cn(
         'relative isolate flex w-full items-center overflow-hidden font-sans text-white',
-        'min-h-[520px] md:min-h-[580px] xl:min-h-[653px]',
+        video ? 'min-h-[520px] md:min-h-[580px] xl:min-h-[653px]' : 'min-h-[440px] md:min-h-[470px] xl:min-h-[479px]',
         animate ? 'bg-white' : 'bg-[#27506b]',
       )}
       aria-labelledby="projects-hero-title"
@@ -93,10 +93,10 @@ export default function ProjectsHero({ title, text, video, mobileVideo, poster, 
           />
         ) : (
           <img
-            className="absolute inset-0 size-full object-cover object-[35%_center] md:object-center"
+            className="absolute inset-0 size-full object-cover object-[72%_center] md:object-[65%_center] xl:object-center"
             src={image}
-            width="1440"
-            height="479"
+            width="2000"
+            height="665"
             fetchPriority="high"
             decoding="async"
             alt={imageAlt}
