@@ -2,7 +2,7 @@ import { businessServices } from './businessServices.js';
 import { CAREER_JOBS } from './careers.js';
 import { SOLAR_PROJECTS } from './solarProjects.js';
 import { WIND_PROJECTS } from './windProjects.js';
-import { BUSINESS_PAGES } from './businessPages.js';
+import { BUSINESS_PAGES_COLLAGE as BUSINESS_PAGES } from './businessPagesCollage.js';
 import { LEGAL_UPDATED_ISO } from './legal.js';
 
 // ============================================================================
