@@ -40,6 +40,8 @@ export default function CareerApply({ picked }) {
   const [file, setFile] = useState(null);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState('');
 
   useEffect(() => {
     if (!picked) return undefined;
@@ -55,6 +57,7 @@ export default function CareerApply({ picked }) {
 
   const clear = (name) => {
     setSent(false);
+    setFailed('');
     setErrors((prev) => (prev[name] ? { ...prev, [name]: '' } : prev));
   };
 
@@ -69,8 +72,9 @@ export default function CareerApply({ picked }) {
     clear('resume');
   };
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault();
+    if (sending) return;
     const next = {};
     CAREER_FIELDS.forEach((f) => {
       const message = check(f, (values[f.name] || '').trim(), file);
@@ -83,12 +87,25 @@ export default function CareerApply({ picked }) {
       formRef.current.elements[first.name].focus();
       return;
     }
-    // TODO: send the values and the resume file to the backend / email service when the client confirms
-    // where applications should go.
-    setValues(EMPTY);
-    setFile(null);
-    if (fileRef.current) fileRef.current.value = '';
-    setSent(true);
+    const body = new FormData();
+    Object.entries(values).forEach(([key, value]) => body.append(key, value.trim()));
+    body.append('resume', file);
+    setSending(true);
+    setSent(false);
+    setFailed('');
+    try {
+      const res = await fetch('/api/career', { method: 'POST', body });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.ok) throw new Error(result.error || 'Could not send your application. Please try again.');
+      setValues(EMPTY);
+      setFile(null);
+      if (fileRef.current) fileRef.current.value = '';
+      setSent(true);
+    } catch (err) {
+      setFailed(err instanceof TypeError ? 'Network error. Please try again.' : err.message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -213,11 +230,17 @@ export default function CareerApply({ picked }) {
                     {CAREER_APPLY.success}
                   </p>
                 )}
+                {failed && (
+                  <p role="alert" className="text-sm text-[#d93025] sm:mr-auto md:text-base">
+                    {failed}
+                  </p>
+                )}
                 <button
                   type="submit"
+                  disabled={sending}
                   className="inline-flex h-12 items-center justify-center rounded-md bg-[#0e80c4] px-8 font-[family-name:Lato,Inter,sans-serif] text-lg font-semibold text-white transition-[filter,transform] duration-150 hover:brightness-[0.92] focus-visible:outline-3 focus-visible:outline-offset-[3px] focus-visible:outline-[#0e80c4] active:scale-[0.97] motion-reduce:transition-none sm:min-w-[210px]"
                 >
-                  {CAREER_APPLY.submit}
+                  {sending ? 'Sending…' : CAREER_APPLY.submit}
                 </button>
               </div>
             </form>

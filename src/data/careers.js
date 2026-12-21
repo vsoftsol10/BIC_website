@@ -92,7 +92,7 @@ export const CAREER_APPLY = {
   formTitle: 'Application form',
   submit: 'Submit application',
   success: 'Thank you! We have received your application and will contact you if you are shortlisted.',
-  maxFileMb: 5,
+  maxFileMb: 4,
 };
 
 export const APPLY_TYPES = ['Job', 'Internship'];
