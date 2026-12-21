@@ -1,41 +1,53 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { businessMenu } from '../../data/navLinks';
 import { cn } from '../../utils/cn';
 import NavPanel from './NavPanel';
+import PanelArrow from './PanelArrow';
+import { PANEL_LINK, PANEL_LINK_ACTIVE } from './panelStyles';
 
-// shared look of one entry in a dropdown (the `bz-i` marker class is used for arrow-key navigation)
-export const PANEL_ITEM =
-  'bz-i flex min-h-[46px] cursor-pointer items-center border-0 bg-transparent px-6 py-3 pl-10 text-left whitespace-normal no-underline transition-colors hover:bg-black/5 focus-visible:bg-black/5 focus-visible:outline-0 lg:block lg:min-h-0 lg:px-4 lg:py-2 lg:whitespace-nowrap xl:px-5 xl:py-2.5';
-
-// Left column: BIC / B Square / BSS / Ecotwist. Click one to show its options on the right.
+// Business menu: every company (BIC, B Square, BSS, Ecotwist) and its options are visible at once, side by side
+// in a card on desktop (2 columns on smaller laptops, 4 on wide screens) and stacked on phones/tablets.
+// Nothing has to be clicked to reveal a second list. The content is in data/navLinks.js (`businessMenu`).
 export default function BusinessPanel({ onNavigate, onKeyDown }) {
-  const [selected, setSelected] = useState(null);
+  const { pathname } = useLocation();
 
   return (
-    <NavPanel onKeyDown={onKeyDown}>
-      <div className="flex flex-col py-1 lg:min-w-[110px] lg:py-1.5 xl:min-w-[170px]">
-        {businessMenu.map((c, i) => (
-          <button
-            key={c.name}
-            type="button"
-            title={c.full}
-            className={cn(PANEL_ITEM, selected === i && 'font-semibold text-green')}
-            onClick={() => setSelected(i)}
-          >
-            {c.name}
-          </button>
-        ))}
-      </div>
-      {selected !== null && (
-        <div className="flex animate-bzin flex-col border-t border-[#e3e9dc] bg-[#eef4e7] py-1 lg:min-w-[150px] lg:border-t-0 lg:border-l lg:border-[#e5e5e5] lg:bg-transparent lg:py-1.5 xl:min-w-[260px]">
-          {businessMenu[selected].items.map((o) => (
-            <Link key={o.label} to={o.to} className={cn(PANEL_ITEM, 'pl-14 lg:pl-4 xl:pl-5')} onClick={(e) => onNavigate(e, o.to)}>
-              {o.label}
-            </Link>
-          ))}
-        </div>
-      )}
+    <NavPanel onKeyDown={onKeyDown} className="lg:grid lg:min-w-[560px] lg:grid-cols-2 lg:gap-x-1 xl:min-w-[980px] xl:grid-cols-4">
+      {businessMenu.map((c) => (
+        <section
+          key={c.name}
+          aria-label={c.full}
+          className="flex flex-col py-2 not-first:border-t not-first:border-[#e3e9dc] lg:rounded-xl lg:p-2 lg:not-first:border-t-0"
+        >
+          <div className="flex items-center gap-3 px-6 pt-1 pb-1 lg:px-3.5">
+            <span className="grid size-9 flex-none place-items-center rounded-xl bg-gradient-to-br from-navy to-[#1f6a8c] text-[11px] font-bold tracking-wide text-white lg:size-10 lg:text-xs">
+              {c.badge}
+            </span>
+            <div className="min-w-0">
+              <h3 className="m-0 text-[15px] leading-tight font-semibold text-navy lg:text-base">{c.name}</h3>
+              <p className="m-0 mt-0.5 text-[12.5px] leading-snug text-[#5d6b74]">{c.full}</p>
+            </div>
+          </div>
+          <ul className="m-0 mt-1 flex list-none flex-col p-0 lg:mt-2 lg:gap-0.5">
+            {c.items.map((o) => {
+              const current = pathname === o.to;
+              return (
+                <li key={o.label}>
+                  <Link
+                    to={o.to}
+                    className={cn(PANEL_LINK, 'pl-[4.5rem] lg:pl-3.5', current && PANEL_LINK_ACTIVE)}
+                    aria-current={current ? 'page' : undefined}
+                    onClick={(e) => onNavigate(e, o.to)}
+                  >
+                    {o.label}
+                    <PanelArrow />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </NavPanel>
   );
 }

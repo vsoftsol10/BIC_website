@@ -5,6 +5,8 @@ import { activeIndex } from '../../utils/navActive';
 import useSlidingPill from '../../hooks/useSlidingPill';
 import BusinessPanel from './BusinessPanel';
 import SimplePanel from './SimplePanel';
+import TopBar from './TopBar';
+import { CONTACT } from '../../data/contact';
 import logo from '../../assets/images/logo.png';
 import { cn } from '../../utils/cn';
 
@@ -44,6 +46,8 @@ export default function Navbar() {
   const [focus, setFocus] = useState(null); // item focused with the keyboard
   const [menu, setMenu] = useState(null); // item whose dropdown is open
   const [mobileOpen, setMobileOpen] = useState(false); // hamburger menu (tablet / phone)
+  // page scrolled down: the bar gets shorter and turns to frosted glass (two thresholds so it never flickers)
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 40);
 
   // The pill goes to: hovered item > keyboard-focused item > open menu > current page
   const target = hover ?? focus ?? menu ?? active;
@@ -105,6 +109,20 @@ export default function Navbar() {
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 8 : window.scrollY > 40));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // the page behind the open side menu does not scroll
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [mobileOpen]);
+
   // Mouse over the nav band: pick the item under the pointer; stay on the last one across the gaps.
   const onPointerMove = (e) => {
     if (e.pointerType === 'touch' || !navRef.current) return;
@@ -157,140 +175,187 @@ export default function Navbar() {
     }
   };
 
+  // the drawer starts right under the bar, so its top follows the bar's height
+  const drawerTop = scrolled ? 'top-[56px] sm:top-[64px]' : 'top-[64px] sm:top-[72px]';
+
   return (
-    <header className="relative z-50 border-b border-[#ccc] bg-white" ref={headerRef}>
-     <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between pl-4 pr-2.5 sm:h-[72px] sm:pl-5 sm:pr-4 lg:h-[84px] lg:justify-start lg:gap-6 lg:px-5 xl:h-[98px] xl:gap-10 xl:pl-1.5">
-      <Link
-        to="/"
-        className="block flex-none leading-none"
-        aria-label="BIC - Barani Infratech & Construction, Home"
-        onClick={(e) => goTo(e, '/')}
-      >
-        <img className="block h-auto w-32 sm:w-[150px] lg:w-[170px] xl:w-[206px]" src={logo} alt="BIC - Barani Infratech & Construction" />
-      </Link>
+    <>
+      <TopBar />
+      {/* The header keeps one fixed height so the page never jumps; only the bar inside it gets shorter on scroll.
+          Its empty lower part lets clicks through (pointer-events-none), the bar itself takes them. */}
+      <header className="pointer-events-none sticky top-0 z-50 h-16 sm:h-[72px] lg:h-[84px] xl:h-[98px]" ref={headerRef}>
+        <div className="pointer-events-auto relative">
+          {/* background layer: white at the top of the page, frosted glass once scrolled.
+              (The blur sits on its own layer, not on the header, so the fixed side menu is not affected.) */}
+          <div
+            aria-hidden="true"
+            className={cn(
+              'absolute inset-0 -z-[1] border-b transition-[background-color,box-shadow,border-color] duration-300 motion-reduce:transition-none',
+              scrolled ? 'border-[#e3e9ee] bg-white/85 shadow-[0_8px_28px_rgba(14,51,71,0.09)] backdrop-blur-lg' : 'border-[#ccc] bg-white',
+            )}
+          />
+          <div
+            className={cn(
+              'mx-auto flex max-w-[1440px] items-center justify-between pl-4 pr-2.5 transition-[height] duration-300 sm:pl-5 sm:pr-4 lg:justify-start lg:gap-6 lg:px-5 xl:gap-10 xl:pl-1.5 motion-reduce:transition-none',
+              scrolled ? 'h-14 sm:h-16 lg:h-[68px] xl:h-[72px]' : 'h-16 sm:h-[72px] lg:h-[84px] xl:h-[98px]',
+            )}
+          >
+            <Link
+              to="/"
+              className="block flex-none leading-none"
+              aria-label="BIC - Barani Infratech & Construction, Home"
+              onClick={(e) => goTo(e, '/')}
+            >
+              <img className={cn(
+                  'block h-auto w-32 origin-left transition-transform duration-300 sm:w-[150px] lg:w-[170px] xl:w-[206px] motion-reduce:transition-none',
+                  scrolled && 'scale-[0.85] xl:scale-[0.78]',
+                )} src={logo} alt="BIC - Barani Infratech & Construction" />
+            </Link>
 
-      <button
-        type="button"
-        className="relative block size-11 flex-none cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a74c9] lg:hidden"
-        aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-        aria-expanded={mobileOpen}
-        aria-controls="primary-nav"
-        onClick={() => setMobileOpen((o) => !o)}
-      >
-        <span className={cn(BAR, mobileOpen ? 'top-[20.75px] rotate-45' : 'top-[13px]')} />
-        <span className={cn(BAR, 'top-[20.75px]', mobileOpen && 'opacity-0')} />
-        <span className={cn(BAR, mobileOpen ? 'top-[20.75px] -rotate-45' : 'top-[28.5px]')} />
-      </button>
+            <button
+              type="button"
+              className="relative block size-11 flex-none cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a74c9] lg:hidden"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="primary-nav"
+              onClick={() => setMobileOpen((o) => !o)}
+            >
+              <span className={cn(BAR, mobileOpen ? 'top-[20.75px] rotate-45' : 'top-[13px]')} />
+              <span className={cn(BAR, 'top-[20.75px]', mobileOpen && 'opacity-0')} />
+              <span className={cn(BAR, mobileOpen ? 'top-[20.75px] -rotate-45' : 'top-[28.5px]')} />
+            </button>
 
-      <nav
-        id="primary-nav"
-        className={cn(
-          'absolute inset-x-0 top-full max-h-[calc(100dvh-65px)] flex-col overflow-y-auto overscroll-contain border-b border-[#ccc] bg-white shadow-[0_12px_24px_rgba(0,0,0,0.12)]',
-          'sm:max-h-[calc(100dvh-73px)]',
-          'lg:relative lg:inset-auto lg:flex lg:h-12 lg:max-h-none lg:flex-row lg:items-center lg:overflow-visible lg:border-0 lg:bg-transparent lg:shadow-none',
-          NAV_GAP,
-          mobileOpen ? 'flex' : 'hidden',
-        )}
-        aria-label="Main"
-        ref={navRef}
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => setHover(null)}
-      >
-        {/* sliding orange pill (decorative). Inside it is a white copy of the labels. */}
-        <div
-          className="pointer-events-none absolute left-0 top-1 z-[2] hidden h-10 w-0 overflow-hidden rounded-full bg-orange opacity-0 transition-opacity duration-200 [contain:layout_paint] will-change-[transform,width] motion-reduce:transition-none lg:block [&.on]:opacity-100"
-          ref={pillRef}
-          aria-hidden="true"
-        >
-          <div className={cn('absolute -top-1 left-0 flex h-12 items-center will-change-transform', NAV_GAP)} ref={stageRef}>
-            {navItems.map((item) => (
-              <span key={item.label} className={cn('block text-white', NAV_TEXT, NAV_PAD)}>{item.label}</span>
-            ))}
+            {/* phone / tablet: dark layer behind the side menu, tap it to close */}
+            <div
+              className={cn(
+                'fixed inset-x-0 bottom-0 z-[1] bg-black/40 transition-opacity duration-300 lg:hidden motion-reduce:transition-none',
+                drawerTop,
+                mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+              )}
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+
+            <nav
+              id="primary-nav"
+              className={cn(
+                // phone / tablet: side menu that slides in from the right, under the header bar
+                'fixed bottom-0 right-0 z-[2] flex w-[min(88vw,380px)] flex-col overflow-y-auto overscroll-contain border-l border-[#ccc] bg-white shadow-[-12px_0_24px_rgba(0,0,0,0.12)]',
+                drawerTop,
+                'transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none',
+                mobileOpen ? 'visible translate-x-0' : 'invisible translate-x-full',
+                // desktop (lg+): normal horizontal menu in the header
+                'lg:visible lg:relative lg:inset-auto lg:z-auto lg:flex lg:h-12 lg:w-auto lg:translate-none lg:flex-row lg:items-center lg:overflow-visible lg:border-0 lg:bg-transparent lg:shadow-none lg:transition-none',
+                NAV_GAP,
+              )}
+              aria-label="Main"
+              ref={navRef}
+              onPointerMove={onPointerMove}
+              onPointerLeave={() => setHover(null)}
+            >
+              {/* sliding orange pill (decorative). Inside it is a white copy of the labels. */}
+              <div
+                className="pointer-events-none absolute left-0 top-1 z-[2] hidden h-10 w-0 overflow-hidden rounded-full bg-orange opacity-0 transition-opacity duration-200 [contain:layout_paint] will-change-[transform,width] motion-reduce:transition-none lg:block [&.on]:opacity-100"
+                ref={pillRef}
+                aria-hidden="true"
+              >
+                <div className={cn('absolute -top-1 left-0 flex h-12 items-center will-change-transform', NAV_GAP)} ref={stageRef}>
+                  {navItems.map((item) => (
+                    <span key={item.label} className={cn('block text-white', NAV_TEXT, NAV_PAD)}>{item.label}</span>
+                  ))}
+                </div>
+              </div>
+
+              {navItems.map((item, i) => {
+                const hasMenu = item.type === 'business' || item.children;
+                const isOpen = menu === i;
+
+                if (!hasMenu) {
+                  return (
+                    <div className={ITEM} key={item.label} ref={(el) => { itemRefs.current[i] = el; }}>
+                      <Link
+                        to={item.to}
+                        className={cn('nav-link', LINK)}
+                        aria-current={active === i && pathname === item.to ? 'page' : undefined}
+                        onClick={(e) => goTo(e, item.to)}
+                        {...focusProps(i)}
+                      >
+                        {item.label}
+                      </Link>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    className={ITEM}
+                    key={item.label}
+                    ref={(el) => { itemRefs.current[i] = el; }}
+                    // open on hover (mouse/pen only); touch opens by tap
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'touch') return;
+                      clearTimeout(closeTimer.current);
+                      if (!isOpen) openMenu(i, true);
+                    }}
+                    onPointerLeave={(e) => {
+                      if (e.pointerType === 'touch') return;
+                      clearTimeout(closeTimer.current);
+                      closeTimer.current = setTimeout(closeMenu, CLOSE_DELAY);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape' && isOpen) {
+                        e.preventDefault();
+                        closeMenu();
+                        e.currentTarget.querySelector('.nav-link').focus();
+                      }
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className={cn('nav-link', LINK, CARET)}
+                      aria-haspopup="true"
+                      aria-expanded={isOpen}
+                      aria-current={active === i ? 'page' : undefined}
+                      onClick={() => {
+                        // a click right after a hover-open keeps the menu open
+                        if (openedByHover.current && isOpen) { openedByHover.current = false; return; }
+                        if (isOpen) closeMenu(); else openMenu(i, false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          focusFirst.current = true;
+                          if (isOpen) { focusFirst.current = false; e.currentTarget.nextSibling?.querySelector('.bz-i')?.focus(); }
+                          else openMenu(i, false);
+                        }
+                      }}
+                      {...focusProps(i)}
+                    >
+                      {item.label}
+                    </button>
+
+                    {isOpen && (
+                      <div ref={panelRef}>
+                        {item.type === 'business' ? (
+                          <BusinessPanel onNavigate={goTo} onKeyDown={onPanelKey} />
+                        ) : (
+                          <SimplePanel label={item.label} items={item.children} onNavigate={goTo} onKeyDown={onPanelKey} />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* phone / tablet: contact details at the bottom of the side menu */}
+              <div className="mt-auto flex flex-col gap-2.5 border-t border-[#eee] p-5 lg:hidden">
+                <a href={CONTACT.phoneHref} className="text-[15px] text-[#06121c] no-underline">{CONTACT.phone}</a>
+                <a href={`mailto:${CONTACT.email}`} className="text-[15px] break-all text-[#06121c] no-underline">{CONTACT.email}</a>
+              </div>
+            </nav>
           </div>
         </div>
-
-        {navItems.map((item, i) => {
-          const hasMenu = item.type === 'business' || item.children;
-          const isOpen = menu === i;
-
-          if (!hasMenu) {
-            return (
-              <div className={ITEM} key={item.label} ref={(el) => { itemRefs.current[i] = el; }}>
-                <Link
-                  to={item.to}
-                  className={cn('nav-link', LINK)}
-                  aria-current={active === i && pathname === item.to ? 'page' : undefined}
-                  onClick={(e) => goTo(e, item.to)}
-                  {...focusProps(i)}
-                >
-                  {item.label}
-                </Link>
-              </div>
-            );
-          }
-
-          return (
-            <div
-              className={ITEM}
-              key={item.label}
-              ref={(el) => { itemRefs.current[i] = el; }}
-              // open on hover (mouse/pen only); touch opens by tap
-              onPointerEnter={(e) => {
-                if (e.pointerType === 'touch') return;
-                clearTimeout(closeTimer.current);
-                if (!isOpen) openMenu(i, true);
-              }}
-              onPointerLeave={(e) => {
-                if (e.pointerType === 'touch') return;
-                clearTimeout(closeTimer.current);
-                closeTimer.current = setTimeout(closeMenu, CLOSE_DELAY);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape' && isOpen) {
-                  e.preventDefault();
-                  closeMenu();
-                  e.currentTarget.querySelector('.nav-link').focus();
-                }
-              }}
-            >
-              <button
-                type="button"
-                className={cn('nav-link', LINK, CARET)}
-                aria-haspopup="true"
-                aria-expanded={isOpen}
-                aria-current={active === i ? 'page' : undefined}
-                onClick={() => {
-                  // a click right after a hover-open keeps the menu open
-                  if (openedByHover.current && isOpen) { openedByHover.current = false; return; }
-                  if (isOpen) closeMenu(); else openMenu(i, false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    focusFirst.current = true;
-                    if (isOpen) { focusFirst.current = false; e.currentTarget.nextSibling?.querySelector('.bz-i')?.focus(); }
-                    else openMenu(i, false);
-                  }
-                }}
-                {...focusProps(i)}
-              >
-                {item.label}
-              </button>
-
-              {isOpen && (
-                <div ref={panelRef}>
-                  {item.type === 'business' ? (
-                    <BusinessPanel onNavigate={goTo} onKeyDown={onPanelKey} />
-                  ) : (
-                    <SimplePanel label={item.label} items={item.children} onNavigate={goTo} onKeyDown={onPanelKey} />
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </nav>
-     </div>
-    </header>
+      </header>
+    </>
   );
 }

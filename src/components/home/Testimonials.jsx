@@ -98,7 +98,7 @@ export default function Testimonials() {
   // lg+: the rotating ring. `--u` is the size of one "design pixel" there: the JS above reads the list
   // width (250 design px) to place the cards, so every size inside the ring is written as calc(var(--u) * N).
   return (
-    <section className="w-full overflow-hidden font-sans [--u:1.3px] xl:[--u:1.5px]" id="testimonials" aria-labelledby="tm-title" ref={ref}>
+    <section className="isolate w-full overflow-hidden font-sans [--u:1.3px] xl:[--u:1.5px]" id="testimonials" aria-labelledby="tm-title" ref={ref}>
       <div className="mx-auto max-w-[1280px] px-5 py-10 md:px-8 md:py-14 lg:flex lg:items-center lg:justify-center lg:gap-6 lg:py-[calc(var(--u)*50)]">
         <div className="lg:w-[320px] lg:flex-none">
           <h2 id="tm-title" className="text-[28px] leading-[1.2] font-bold text-[#333] md:text-[34px] lg:text-[34px] xl:text-[40px]">
