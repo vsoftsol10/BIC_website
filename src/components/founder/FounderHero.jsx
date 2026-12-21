@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import useReveal from '../../hooks/useReveal';
 import { FOUNDER_HERO } from '../../data/founder';
-import heroImg from '../../assets/images/founder/founder.png'; // replace this file with the final banner photo (same name)
+import heroImg from '../../assets/images/founder/founderhero.png'; // replace this file with the final banner photo (same name)
 
 // Founder & Leadership banner, built from the UI's proportions (UI screenshot = 980px wide).
 // Tablet/desktop (md+): --u is "one UI pixel" (screen width / 980). The banner height, text position, gaps and
